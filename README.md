@@ -1,4 +1,4 @@
-# Strinova Outbreak Decks.
+# Strinova Outbreak Decks
 
 Strinova Outbreak Decks is a community site for sharing and discovering deck builds for Strinova Outbreak. It is an independent community project, not a recreation of the official Strinova website. Its visual theme is inspired by the official site.
 
@@ -10,6 +10,10 @@ Strinova Outbreak Decks is a community site for sharing and discovering deck bui
 - Open a deck details dialog to view its tags, description, author, and selected cards.
 - Copy deck codes.
 - Sign in with Supabase email authentication to upload, edit, or delete your own decks.
+- View public member profile pages with deck cards, automatic roles, administrator-added custom tags, editable usernames and bios, and Superstring or custom image avatars.
+- Crop and upload a profile avatar or a 750 × 250 profile banner using the built-in image editor.
+- Use the administrator dashboard to search profiles and add custom tags without changing automatic roles.
+- Read community comments and visit commenter profiles.
 - Select multiple Superstring or Crystalline card images when creating or editing a deck.
 - Select one or more Outbreak maps when creating or editing a deck.
 - Select multiple characters matching the deck's Superstring or Crystalline type.
@@ -45,21 +49,22 @@ The application does not require Node.js. A local static server is recommended; 
    | `character_names` | text[] | Selected character names; defaults to an empty array |
    | `created_at` | timestamptz | Set a default of `now()` |
 
-3. Set `SUPABASE_URL` and `SUPABASE_KEY` in `script.js` to your project URL and publishable key. Do not use a service role key in client-side code.
+3. Set the Supabase project URL and publishable key in `supabase-config.js`. Do not use a service role key in client-side code.
 4. Run `supabase-auth-migration.sql` in the Supabase SQL Editor. The migration adds `user_id` and `card_names`, enables row-level security, and creates policies for public reads and owner-only inserts, updates, and deletes.
 5. Run `supabase-category-speed-migration.sql` in the Supabase SQL Editor to allow the `Speed` category alongside existing categories.
 6. Run `supabase-category-options-migration.sql` in the Supabase SQL Editor to allow all categories available in the upload form.
 7. Run `supabase-map-selection-migration.sql` in the Supabase SQL Editor to add the `map_names` column. Existing decks default to no selected maps.
 8. Run `supabase-character-selection-migration.sql` in the Supabase SQL Editor to add the `character_names` column. Existing decks default to no selected characters.
-9. If a new column is not immediately recognized by the API, reload the PostgREST schema cache from the Supabase SQL Editor:
+9. Run `supabase-community-migration.sql` in the Supabase SQL Editor to configure public profiles, avatar and banner storage, automatic profile roles, administrator-only custom tags, signed-in user listing, and comments with row-level security policies. Admin RPCs recognize `alexgimang384@gmail.com` as the administrator.
+10. If a new column or RPC function is not immediately recognized by the API, reload the PostgREST schema cache from the Supabase SQL Editor:
 
    ```sql
    notify pgrst, 'reload schema';
    ```
 
-10. Serve the project directory with a static server or deploy it to a static host, then open `index.html`.
+11. Serve the project directory with a static server or deploy it to a static host, then open `index.html`.
 
-The migration is designed for the existing `decks` table and does not create the base table. Apply it to the same Supabase project configured in `script.js`.
+The migration is designed for the existing `decks` table and does not create the base table. Apply it to the same Supabase project configured in `supabase-config.js`.
 
 ## Deck Data
 
@@ -79,7 +84,11 @@ Decks created before card selection was added may have an empty `card_names` arr
 
 ## Project Files
 
-- `index.html` contains the page structure, update section, deck template, and dialogs.
+- `index.html` contains the home page structure, deck template, comment section, and dialogs.
+- `profile.html` and `profile.js` render and edit public member profiles, crop images, and show uploaded decks using the home page's deck-card layout.
+- `admin.html` and `admin.js` provide the administrator-only dashboard for signed-in users and custom profile tags.
+- `agent-data.js` shares the character image catalog between the deck and profile pages.
+- `supabase-config.js` shares the Supabase URL and publishable key between the site pages.
 - `script.js` contains the Supabase client, authentication, deck operations, filtering, localization, and card previews.
 - `cards.js` contains the Superstring and Crystalline card catalog.
 - `style.css` contains the responsive layout and visual theme.
@@ -87,4 +96,4 @@ Decks created before card selection was added may have an empty `card_names` arr
 - `supabase-category-options-migration.sql` allows all available deck categories.
 - `supabase-map-selection-migration.sql` adds the selected maps column to the decks table.
 - `supabase-character-selection-migration.sql` adds the selected characters column to the decks table.
-
+- `supabase-community-migration.sql` configures profile roles, custom tags, avatar and banner storage, comments, and row-level security policies. It also disables access to legacy vote records without deleting them.
